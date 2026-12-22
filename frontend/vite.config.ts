@@ -5,6 +5,25 @@ import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+const DEMO_URL = 'https://il-sic.github.io/agenda-ambulatorio/';
+
+/** What a chat shows next to the link of the demo: a project to try, not a clinic to book. */
+const linkPreview = [
+  { property: 'og:type', content: 'website' },
+  { property: 'og:locale', content: 'it_IT' },
+  { property: 'og:url', content: DEMO_URL },
+  { property: 'og:title', content: 'Agenda Ambulatorio, la demo nel browser' },
+  {
+    property: 'og:description',
+    content:
+      'Progetto dimostrativo full stack di Vincenzo Siciliano: Java 25, Spring Boot, PostgreSQL, Kafka e React. Qui il server è simulato.',
+  },
+  { property: 'og:image', content: `${DEMO_URL}social-preview.png` },
+  { property: 'og:image:width', content: '1280' },
+  { property: 'og:image:height', content: '640' },
+  { name: 'twitter:card', content: 'summary_large_image' },
+];
+
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), mode === 'demo' && demo()],
   build: {
@@ -45,8 +64,11 @@ function demo(): Plugin {
       order: 'pre',
       handler: (html) => ({
         html: html.replace('/src/main.tsx', '/src/demo/main.tsx'),
-        // An invented clinic has no business in a search engine.
-        tags: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }],
+        tags: [
+          // An invented clinic has no business in a search engine.
+          { name: 'robots', content: 'noindex' },
+          ...linkPreview,
+        ].map((attrs) => ({ tag: 'meta', attrs, injectTo: 'head' as const })),
       }),
     },
     // GitHub Pages answers an address it does not know with 404.html: being the same page, it lets
@@ -56,6 +78,8 @@ function demo(): Plugin {
       for (const copy of ['404.html', 'sala.html']) {
         await copyFile(join(dir, 'index.html'), join(dir, copy));
       }
+      const preview = new URL('../docs/social-preview.png', import.meta.url);
+      await copyFile(preview, join(dir, 'social-preview.png'));
     },
   };
 }
