@@ -4,6 +4,8 @@ Prenotazione delle visite per un poliambulatorio: il paziente prenota senza acco
 
 [![CI](https://github.com/Il-Sic/agenda-ambulatorio/actions/workflows/ci.yml/badge.svg)](https://github.com/Il-Sic/agenda-ambulatorio/actions/workflows/ci.yml)
 
+**[Provala nel browser](https://il-sic.github.io/agenda-ambulatorio/)**: le pagine sono quelle vere, il server è simulato. Per lo stack completo basta [un comando](#provalo-in-un-minuto).
+
 [English version](README.en.md)
 
 > Progetto dimostrativo. Il «Poliambulatorio Valdoria» non esiste: medici, pazienti e orari sono inventati e non c'è alcun dato sanitario reale.
@@ -22,7 +24,7 @@ L'interfaccia prende a prestito la segnaletica degli ospedali: una linea colorat
 
 ## Provalo in un minuto
 
-Serve solo Docker.
+Per guardare le pagine basta la [demo nel browser](https://il-sic.github.io/agenda-ambulatorio/). Per lo stack vero, con PostgreSQL e Kafka, serve solo Docker.
 
 ```bash
 git clone https://github.com/Il-Sic/agenda-ambulatorio.git
