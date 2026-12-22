@@ -5,7 +5,7 @@ test('a patient books a visit and finds it again with the code', async ({ page }
   // A different patient for every run and every project.
   const email = `paola.verdi.${String(Date.now())}.${testInfo.project.name}@example.com`;
 
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('heading', { level: 1, name: 'Segui la linea.' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ortopedia' })).toHaveAccessibleDescription(
     /^Dott\.ssa Colonna, Dott\. Ferri Primo posto libero /,
@@ -68,7 +68,7 @@ test('a patient books a visit and finds it again with the code', async ({ page }
 });
 
 test('the browser back button undoes the last step', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('link', { name: 'Cardiologia' }).click();
   await page.getByRole('link', { name: 'Dott.ssa Elena Marchetti' }).click();
   await expect(page.getByRole('group', { name: 'Giorno' })).toBeVisible();
@@ -79,7 +79,7 @@ test('the browser back button undoes the last step', async ({ page }) => {
 });
 
 test('a booking cannot be opened with the wrong e-mail', async ({ page }) => {
-  await page.goto('/prenotazione');
+  await page.goto('./prenotazione');
   await page.getByLabel('Codice di prenotazione').fill('DEMO0001');
   await page.getByLabel('Email').fill('non.sono.io@example.com');
   await page.getByRole('button', { name: 'Cerca prenotazione' }).click();
