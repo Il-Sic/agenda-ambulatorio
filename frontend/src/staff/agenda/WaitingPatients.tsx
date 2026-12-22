@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import type { Schemas } from '../../api/client';
 import { Button } from '../../components/Button';
 import { formatSpokenTime } from '../../lib/dates';
@@ -23,15 +24,15 @@ export function WaitingPatients({ visits, doctorOf, busy, onCall }: WaitingPatie
         <h2 id="in-sala" className="text-xl font-extrabold tracking-tight">
           In sala d’attesa
         </h2>
-        <a
-          href="/sala"
+        <Link
+          to="/sala"
           target="_blank"
           rel="noopener"
           className="text-sm font-bold underline underline-offset-4"
         >
           Apri lo schermo della sala
           <span className="sr-only"> (si apre in una nuova scheda)</span>
-        </a>
+        </Link>
       </div>
       {visits.length === 0 ? (
         <p className="py-3 text-ink-soft">
