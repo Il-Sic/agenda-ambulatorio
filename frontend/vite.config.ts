@@ -50,9 +50,12 @@ function demo(): Plugin {
       }),
     },
     // GitHub Pages answers an address it does not know with 404.html: being the same page, it lets
-    // the router open every address of the app.
+    // the router open every address of the app. The waiting room screen, which opens in a tab of
+    // its own, has its own copy too.
     writeBundle: async ({ dir = 'dist' }) => {
-      await copyFile(join(dir, 'index.html'), join(dir, '404.html'));
+      for (const copy of ['404.html', 'sala.html']) {
+        await copyFile(join(dir, 'index.html'), join(dir, copy));
+      }
     },
   };
 }
