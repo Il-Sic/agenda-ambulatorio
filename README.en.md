@@ -4,6 +4,8 @@ Appointment booking for an outpatient clinic: patients book without an account, 
 
 [![CI](https://github.com/Il-Sic/agenda-ambulatorio/actions/workflows/ci.yml/badge.svg)](https://github.com/Il-Sic/agenda-ambulatorio/actions/workflows/ci.yml)
 
+**[Try it in the browser](https://il-sic.github.io/agenda-ambulatorio/)**: the pages are the real ones, the server is simulated. The full stack takes [one command](#try-it-in-a-minute).
+
 [Versione italiana](README.md)
 
 > Demonstration project. "Poliambulatorio Valdoria" does not exist: doctors, patients and times are invented and there is no real health data. The user interface is in Italian.
@@ -22,7 +24,7 @@ The interface borrows hospital wayfinding: one coloured line per specialty, to f
 
 ## Try it in a minute
 
-You only need Docker.
+To look at the pages, the [browser demo](https://il-sic.github.io/agenda-ambulatorio/) is enough. For the real stack, with PostgreSQL and Kafka, you only need Docker.
 
 ```bash
 git clone https://github.com/Il-Sic/agenda-ambulatorio.git
