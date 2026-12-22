@@ -4,10 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # On main every run goes to the end: the last step puts the demo online.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -83,6 +85,10 @@ jobs:
       - name: End-to-end tests
         working-directory: e2e
         run: npm test
+      - name: The same journeys on the browser demo
+        run: |
+          npm --prefix frontend ci
+          npm --prefix e2e run test:demo
       - name: Upload the Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
@@ -93,3 +99,35 @@ jobs:
       - name: Show logs on failure
         if: failure()
         run: docker compose logs
+
+  demo:
+    name: Publish the demo
+    needs: [backend, frontend, e2e]
+    # A copy of the repository without GitHub Pages skips this job instead of failing it.
+    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the demo
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run demo:build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+      - name: Publish on GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
