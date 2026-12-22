@@ -9,7 +9,7 @@ export async function bookFirstFreeVisit(
   doctor: string,
   patient: Patient,
 ): Promise<{ code: string; startsAt: string }> {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('link', { name: specialty }).click();
   await page.getByRole('link', { name: doctor }).click();
   await page
@@ -31,7 +31,7 @@ export async function bookFirstFreeVisit(
 }
 
 export async function signIn(page: Page, username: string, password: string) {
-  await page.goto('/segreteria');
+  await page.goto('./segreteria');
   await expect(page.getByRole('heading', { name: 'Accesso segreteria' })).toBeVisible();
   await page.getByLabel('Nome utente').fill(username);
   await page.getByLabel('Password').fill(password);

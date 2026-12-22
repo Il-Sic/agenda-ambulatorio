@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "test:demo": "playwright test --config playwright.demo.config.ts",
     "screenshots": "playwright test --config playwright.screenshots.config.ts",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",

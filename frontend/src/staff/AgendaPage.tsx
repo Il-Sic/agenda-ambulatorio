@@ -156,7 +156,7 @@ export function AgendaPage() {
                 onClick={() => {
                   show({ parte: value });
                 }}
-                className="min-h-10 rounded-lg px-3.5 aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-white"
+                className="min-h-10 rounded-lg px-2.5 aria-pressed:bg-ink aria-pressed:font-bold sm:px-3.5 aria-pressed:text-white"
               >
                 {label}
               </button>
@@ -419,7 +419,7 @@ function DayNavigation({ day, today, onShow }: DayNavigationProps) {
   const round =
     'flex size-11 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper';
   return (
-    <div className="flex items-end gap-1.5">
+    <div className="flex flex-wrap items-end gap-1.5">
       <button
         type="button"
         aria-label="Giorno precedente"
@@ -450,7 +450,7 @@ function DayNavigation({ day, today, onShow }: DayNavigationProps) {
       >
         <Chevron />
       </button>
-      <div className="ml-2">
+      <div className="sm:ml-2">
         <label htmlFor={id} className="block text-sm font-bold">
           Giorno
         </label>

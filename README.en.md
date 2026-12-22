@@ -133,6 +133,7 @@ Every important decision has a page explaining context, decision, consequences a
 | [Wayfinding as the visual language](docs/adr/0006-wayfinding-as-visual-language.md) | Coloured lines as structure, the ticket as the only object |
 | [The waiting room calls numbers](docs/adr/0007-waiting-room-calls.md) | Never a name on the screen; numbers without duplicates or gaps; screens that ask every few seconds |
 | [A Helm chart with its own manifests](docs/adr/0008-helm-chart.md) | PostgreSQL and Kafka written in the chart and replaceable by existing services; least privilege; a password generated once |
+| [A demo that runs in the browser](docs/adr/0009-browser-demo.md) | The same pages with a small simulated backend, tied to the real API by the OpenAPI contract |
 
 Stack: Java 25, Spring Boot 4.1, PostgreSQL 18, Liquibase, Kafka 4.4 in KRaft mode, React 19, TypeScript, Vite, TanStack Query, React Hook Form with Zod, Tailwind CSS.
 
@@ -142,7 +143,7 @@ Stack: Java 25, Spring Boot 4.1, PostgreSQL 18, Liquibase, Kafka 4.4 in KRaft mo
 |---|---|---|
 | Backend | Database constraints, concurrency, daylight saving time, API, security, outbox and consumer against real PostgreSQL and Kafka (Testcontainers), module boundaries | `cd backend && ./mvnw verify` |
 | Frontend | Every page used the way a person would, against a fake backend | `cd frontend && npm ci && npm test` |
-| End to end | The patient books, the staff cancel, the e-mail arrives; the desk calls a number and the screen and the phone show it; on a computer and on a phone, with accessibility checks | see below |
+| End to end | The patient books, the staff cancel, the e-mail arrives; the desk calls a number and the screen and the phone show it; on a computer and on a phone, with accessibility checks. The journeys that do not need the real server run on the demo too | see below |
 
 The backend needs JDK 25 and a running Docker. The frontend needs Node 24 or 26.
 
@@ -154,11 +155,13 @@ cd e2e
 npm ci
 npx playwright install chromium
 npm test
+npm run test:demo   # on the browser demo: no stack needed
 ```
 
 A few details that matter:
 
 - Backend tests run with the JVM in the Tokyo time zone: code that depends on the machine's zone fails everywhere, not only in production.
+- The date of the tests stands still, in the backend and in the frontend: they pass at any hour and on any day.
 - The concurrency test was made to fail on purpose: with the constraint removed, ten requests out of twelve manage to book the same slot.
 - CI runs all three levels and checks formatting, lint, types, and that the types generated from the API are up to date.
 
@@ -178,6 +181,8 @@ cd frontend
 npm ci
 npm run dev
 ```
+
+To work on the pages alone, `npm run demo` is enough: the frontend starts with the simulated backend, no Docker needed.
 
 After changing the API:
 

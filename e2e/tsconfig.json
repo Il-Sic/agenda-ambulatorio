@@ -8,5 +8,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["tests", "*.ts"]
+  "include": ["tests", "demo", "*.ts"]
 }

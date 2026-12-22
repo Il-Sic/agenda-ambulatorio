@@ -8,42 +8,49 @@ async function openClosures(page: Page) {
   await expect(page.getByRole('heading', { name: 'Giorni di chiusura', level: 1 })).toBeVisible();
 }
 
-test('the staff cancel a visit and the patient is told by e-mail', async ({ page }, testInfo) => {
-  const patient = uniquePatient('Rita', testInfo.project.name);
-  const booking = await bookFirstFreeVisit(page, 'Pediatria', 'Dott.ssa Marta Gentile', patient);
+// What only the real server has: a session cookie, and an e-mail that travels through Kafka.
+const REAL_SERVER = { tag: '@server' };
 
-  await signIn(page, 'segreteria', 'segreteria-demo');
-  const sessionCookie = (await page.context().cookies()).find(
-    (cookie) => cookie.name === 'JSESSIONID',
-  );
-  expect(sessionCookie?.httpOnly, 'JavaScript must not be able to read the session').toBe(true);
-  expect(sessionCookie?.sameSite).toBe('Lax');
+test(
+  'the staff cancel a visit and the patient is told by e-mail',
+  REAL_SERVER,
+  async ({ page }, testInfo) => {
+    const patient = uniquePatient('Rita', testInfo.project.name);
+    const booking = await bookFirstFreeVisit(page, 'Pediatria', 'Dott.ssa Marta Gentile', patient);
 
-  await page.goto(`/segreteria?giorno=${clinicDay(booking.startsAt)}`);
-  const doctor = page.getByRole('region', { name: 'Dott.ssa Marta Gentile' });
-  const visit = doctor.getByRole('button', { name: new RegExp(patient.name) });
-  await expect(visit).toContainText('Atteso');
-  await expectNoAccessibilityViolations(page);
+    await signIn(page, 'segreteria', 'segreteria-demo');
+    const sessionCookie = (await page.context().cookies()).find(
+      (cookie) => cookie.name === 'JSESSIONID',
+    );
+    expect(sessionCookie?.httpOnly, 'JavaScript must not be able to read the session').toBe(true);
+    expect(sessionCookie?.sameSite).toBe('Lax');
 
-  await visit.click();
-  const details = page.getByRole('region', { name: patient.name });
-  await expect(details).toContainText(booking.code);
-  await details.getByRole('button', { name: `Annulla visita: ${patient.name}` }).click();
-  await details.getByRole('button', { name: 'Sì, annulla la visita' }).click();
-  await expect(page.getByRole('region', { name: 'Annullate' })).toContainText(patient.name);
-  await expect(visit).toHaveCount(0);
+    await page.goto(`./segreteria?giorno=${clinicDay(booking.startsAt)}`);
+    const doctor = page.getByRole('region', { name: 'Dott.ssa Marta Gentile' });
+    const visit = doctor.getByRole('button', { name: new RegExp(patient.name) });
+    await expect(visit).toContainText('Atteso');
+    await expectNoAccessibilityViolations(page);
 
-  // The cancellation becomes an event, goes through Kafka and comes back as an e-mail.
-  await page.getByRole('link', { name: 'Notifiche inviate' }).click();
-  const emails = page.getByRole('article').filter({ hasText: patient.email });
-  await expect(
-    emails.filter({ hasText: `Prenotazione annullata - codice ${booking.code}` }),
-  ).toBeVisible({ timeout: 20_000 });
-  await expect(
-    emails.filter({ hasText: `Prenotazione confermata - codice ${booking.code}` }),
-  ).toBeVisible();
-  await expectNoAccessibilityViolations(page);
-});
+    await visit.click();
+    const details = page.getByRole('region', { name: patient.name });
+    await expect(details).toContainText(booking.code);
+    await details.getByRole('button', { name: `Annulla visita: ${patient.name}` }).click();
+    await details.getByRole('button', { name: 'Sì, annulla la visita' }).click();
+    await expect(page.getByRole('region', { name: 'Annullate' })).toContainText(patient.name);
+    await expect(visit).toHaveCount(0);
+
+    // The cancellation becomes an event, goes through Kafka and comes back as an e-mail.
+    await page.getByRole('link', { name: 'Notifiche inviate' }).click();
+    const emails = page.getByRole('article').filter({ hasText: patient.email });
+    await expect(
+      emails.filter({ hasText: `Prenotazione annullata - codice ${booking.code}` }),
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(
+      emails.filter({ hasText: `Prenotazione confermata - codice ${booking.code}` }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  },
+);
 
 test('an admin closes a day and reopens it; staff can only look', async ({ page }) => {
   // A day far in the future that no other run is likely to pick.
@@ -76,7 +83,7 @@ test('an admin closes a day and reopens it; staff can only look', async ({ page 
 });
 
 test('the staff area is closed to visitors who have not signed in', async ({ page }) => {
-  await page.goto('/segreteria/notifiche');
+  await page.goto('./segreteria/notifiche');
 
   await expect(page.getByRole('heading', { name: 'Accesso segreteria' })).toBeVisible();
   await expectNoAccessibilityViolations(page);
