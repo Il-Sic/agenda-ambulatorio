@@ -16,9 +16,13 @@ public class TestcontainersConfiguration {
     return new PostgreSQLContainer("postgres:18-alpine");
   }
 
+  /**
+   * Testcontainers copies the start script into the container and runs it at once: now and then the
+   * file is still busy and Kafka never starts (exit code 126). Another attempt is all it takes.
+   */
   @Bean
   @ServiceConnection
   KafkaContainer kafka() {
-    return new KafkaContainer("apache/kafka:4.4.0");
+    return new KafkaContainer("apache/kafka:4.4.0").withStartupAttempts(3);
   }
 }
