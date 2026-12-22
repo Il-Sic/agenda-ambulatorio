@@ -133,6 +133,7 @@ Ogni decisione importante ha una pagina che spiega contesto, scelta, conseguenze
 | [La segnaletica come linguaggio visivo](docs/adr/0006-wayfinding-as-visual-language.md) | Linee colorate come struttura, il tagliando come unico oggetto |
 | [La sala d'attesa chiama numeri](docs/adr/0007-waiting-room-calls.md) | Mai un nome sullo schermo; numeri senza doppioni né buchi; schermi che chiedono ogni pochi secondi |
 | [Un chart Helm con manifest propri](docs/adr/0008-helm-chart.md) | PostgreSQL e Kafka scritti nel chart e sostituibili con servizi esistenti; privilegi minimi; password generata una volta |
+| [Una demo che gira nel browser](docs/adr/0009-browser-demo.md) | Le stesse pagine con un piccolo backend simulato, legato all'API vera dal contratto OpenAPI |
 
 Stack: Java 25, Spring Boot 4.1, PostgreSQL 18, Liquibase, Kafka 4.4 in modalità KRaft, React 19, TypeScript, Vite, TanStack Query, React Hook Form con Zod, Tailwind CSS.
 
@@ -142,7 +143,7 @@ Stack: Java 25, Spring Boot 4.1, PostgreSQL 18, Liquibase, Kafka 4.4 in modalit�
 |---|---|---|
 | Backend | Vincoli del database, concorrenza, ora legale, API, sicurezza, outbox e consumer con PostgreSQL e Kafka veri (Testcontainers), confini dei moduli | `cd backend && ./mvnw verify` |
 | Frontend | Ogni pagina usata come farebbe una persona, contro un backend finto | `cd frontend && npm ci && npm test` |
-| End to end | Il paziente prenota, la segreteria annulla, l'email arriva; la segreteria chiama un numero e schermo e telefono lo mostrano; da computer e da telefono, con controlli di accessibilità | vedi sotto |
+| End to end | Il paziente prenota, la segreteria annulla, l'email arriva; la segreteria chiama un numero e schermo e telefono lo mostrano; da computer e da telefono, con controlli di accessibilità. I percorsi che non hanno bisogno del server vero girano anche sulla demo | vedi sotto |
 
 Il backend richiede JDK 25 e Docker acceso. Il frontend richiede Node 24 o 26.
 
@@ -154,11 +155,13 @@ cd e2e
 npm ci
 npx playwright install chromium
 npm test
+npm run test:demo   # sulla demo nel browser: non serve lo stack
 ```
 
 Alcuni dettagli che contano:
 
 - I test del backend girano con la JVM nel fuso di Tokyo: se il codice dipende dal fuso della macchina, fallisce ovunque e non solo in produzione.
+- La data dei test è ferma, nel backend e nel frontend: passano a qualunque ora e in qualunque giorno.
 - Il test di concorrenza è stato fatto fallire apposta: tolto il vincolo, dieci richieste su dodici riescono a prenotare lo stesso orario.
 - La CI esegue tutti e tre i livelli e controlla formattazione, lint, tipi e che i tipi generati dall'API siano aggiornati.
 
@@ -178,6 +181,8 @@ cd frontend
 npm ci
 npm run dev
 ```
+
+Per lavorare solo sulle pagine basta `npm run demo`: il frontend parte con il backend simulato, senza Docker.
 
 Dopo una modifica all'API:
 
